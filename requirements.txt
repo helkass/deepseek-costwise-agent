@@ -1,0 +1,11 @@
+# DeepSeek V4 Pro Client Dependencies
+
+# Core HTTP library
+requests>=2.31.0
+
+# API server (production)
+flask>=3.0.0
+gunicorn>=21.2.0
+
+# Optional: For advanced features
+python-dotenv>=1.0.0    # For .env file support

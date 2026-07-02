@@ -1,0 +1,70 @@
+version: '3.8'
+
+# Docker Compose - Orchestrate DeepSeek CostWise Agent services
+# Run with: docker-compose up
+
+services:
+  # Main API server
+  deepseek-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: deepseek-api
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      LOG_LEVEL: INFO
+      DAILY_COST_ALERT: ${DAILY_COST_ALERT:-1.0}
+      MONTHLY_COST_ALERT: ${MONTHLY_COST_ALERT:-30.0}
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./deepseek_costs.db:/app/deepseek_costs.db
+      - ./deepseek_alerts.json:/app/deepseek_alerts.json
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  # Optional: Cost monitoring service (runs monitor.py periodically)
+  deepseek-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: deepseek-monitor
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      LOG_LEVEL: INFO
+      DAILY_COST_ALERT: ${DAILY_COST_ALERT:-1.0}
+      MONTHLY_COST_ALERT: ${MONTHLY_COST_ALERT:-30.0}
+      ALERT_EMAIL: ${ALERT_EMAIL}
+      SMTP_SERVER: ${SMTP_SERVER}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+    volumes:
+      - ./deepseek_costs.db:/app/deepseek_costs.db
+      - ./deepseek_alerts.json:/app/deepseek_alerts.json
+      - ./logs:/app/logs
+    restart: unless-stopped
+    # Run monitor every 5 minutes
+    command: >
+      sh -c "while true; do
+        python -m src.monitor --monitor
+        sleep 300
+      done"
+    depends_on:
+      - deepseek-api
+
+# Named volumes for persistence
+volumes:
+  data:
+  logs:
+
+# Networks
+networks:
+  default:
+    name: deepseek-network

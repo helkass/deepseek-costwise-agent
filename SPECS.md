@@ -1,395 +1,180 @@
-# 📦 DeepSeek CostWise Agent - Complete Implementation Summary
+# DeepSeek CostWise Agent — Specifications
 
-## ✅ Files Created (14 Files)
+## Project Overview
 
-### 🔧 Core Implementation (5 files)
-
-1. **src/config.py** (7.4 KB)
-   - Konfigurasi lengkap (API, model, optimasi, pricing)
-   - Prompt cache settings
-   - Cost tracking configuration
-
-2. **src/client.py** (15.3 KB)
-   - Main API client dengan prompt caching
-   - Token usage tracking
-   - Error handling & retry logic
-   - Cost calculation
-   - Convenience methods (code_review, analyze_data)
-
-3. **src/agent.py** (8.5 KB)
-   - CodingAgent dengan 3 mode: plan, agent, prompt
-   - SYSTEM_PROMPTS per mode
-   - Tool filtering berdasarkan mode
-   - Mode switching (reset dengan mode baru)
-   - Conversation history
-
-4. **src/agent_tools.py** (7.2 KB)
-   - 8 tool definitions untuk file operations
-   - Tool schemas dalam format OpenAI function calling
-   - Utility functions (read, write, search, list, delete)
-
-5. **src/main.py** (8.8 KB)
-   - Interactive chat mode
-   - Flask API server mode
-   - Batch processing mode
-   - Coding Agent CLI (--agent, --plan, --prompt)
-   - Mode switching interaktif (/mode)
-
-### 📚 Examples & Usage (2 files)
-
-6. **examples/basic_usage.py** (13.5 KB)
-   - 8 complete usage examples
-   - Simple chat, code review, data analysis
-   - Prompt caching demo
-   - High-volume loop
-   - Production monitoring setup
-
-7. **requirements.txt** (159 bytes)
-   - Python dependencies
-   - Just: requests, python-dotenv
-
-### 📊 Monitoring & Cost Control (1 file)
-
-8. **src/monitor.py** (17.1 KB)
-   - Cost tracking & alerts
-   - Daily/monthly threshold checking
-   - Email & Slack notifications
-   - Statistics & reporting
-   - Alert history logging
-
-### 🚀 Deployment (3 files)
-
-9. **Dockerfile** - Container setup
-10. **docker-compose.yml** - Multi-service orchestration
-11. **.gitignore** - Prevent committing secrets
-
-### 📖 Documentation (3 files)
-
-12. **README.md** (13.9 KB)
-    - Quick start guide
-    - Usage modes
-    - Configuration
-    - Troubleshooting
-    - Integration examples
-
-13. **SETUP_GUIDE.md** (14.1 KB)
-    - Detailed step-by-step setup
-    - Account creation & funding
-    - Configuration options
-    - Advanced integrations
-
-14. **DEPLOYMENT.md** (11.2 KB)
-    - Production deployment options
-    - Security hardening
-    - Monitoring setup
-    - Scaling strategies
-    - Backup & recovery
-
-15. **.env.example** (4.6 KB)
-    - Environment variable template
-    - All configuration options documented
+A CLI-based coding assistant for the DeepSeek API that supports three interaction modes (plan, agent, prompt), built-in cost tracking, prompt caching, and budget monitoring.
 
 ---
 
-## 🚀 Quick Start (5 Menit)
+## Files
 
-```bash
-# 1. Setup
-mkdir deepseek-costwise-agent && cd deepseek-costwise-agent
-python -m venv venv
-source venv/bin/activate  # or: venv\Scripts\activate (Windows)
-pip install -r requirements.txt
+### Core (5 files)
 
-# 2. Configure
-cp .env.example .env
-# Edit .env dan ganti sk-your-key-here dengan API key Anda
+| File | Size | What it does |
+|------|------|-------------|
+| `src/config.py` | 7.4 KB | API config, model settings, pricing table, optimization flags |
+| `src/client.py` | 15.3 KB | DeepSeek API client with prompt caching, retry logic, cost calculation |
+| `src/agent.py` | 8.5 KB | CodingAgent class with 3 modes, tool filtering, mode switching, conversation history |
+| `src/agent_tools.py` | 7.2 KB | 8 tool definitions for file operations (read, write, search, list, delete) |
+| `src/main.py` | 8.8 KB | CLI entry point — chat, agent, API server, and batch modes |
 
-# 3. Run
-python -m src.main
-```
+### Monitoring (1 file)
 
----
+| File | Size | What it does |
+|------|------|-------------|
+| `src/monitor.py` | 17.1 KB | Cost tracker with daily/monthly thresholds, console/email alerts, usage reports |
 
-## 💻 Cara Menggunakan
+### Examples (1 file)
 
-### **Mode 1: Coding Agent (dengan File Tools)** 🛠️
+| File | Size | What it does |
+|------|------|-------------|
+| `examples/basic_usage.py` | 13.5 KB | 8 usage examples — chat, code review, data analysis, caching demo, batch processing |
 
-Coding assistant dengan 3 sub-mode:
+### Deployment (3 files)
 
-```bash
-# Agent mode - Full read/write/edit (default)
-python -m src.main --agent
-python -m src.main --agent "Refactor main.py"
+| File | What it does |
+|------|-------------|
+| `Dockerfile` | Container image for the API server |
+| `docker-compose.yml` | Multi-service setup (API + monitor) |
+| `.gitignore` | Excludes secrets, logs, and generated files |
 
-# Plan mode - Read-only analysis (safe untuk audit)
-python -m src.main --plan
-python -m src.main --plan "Review security issues"
+### Documentation (3 files)
 
-# Prompt mode - Ikuti instruksi user langsung
-python -m src.main --prompt
-python -m src.main --prompt "Add error handling to all functions"
-```
+| File | Size | What it covers |
+|------|------|---------------|
+| `README.md` | ~14 KB | Quick start, usage modes, configuration, troubleshooting |
+| `SETUP_GUIDE.md` | ~14 KB | Step-by-step setup, account creation, config options |
+| `DEPLOYMENT.md` | ~11 KB | Production deployment, security, monitoring, scaling |
 
-#### Perbandingan Mode
+### Config (1 file)
 
-| Mode | Read | Write/Edit | Search | Delete | Use Case |
-|------|------|------------|--------|--------|----------|
-| **plan** | ✅ | ❌ | ✅ | ❌ | Code review, audit, arsitektur planning |
-| **agent** | ✅ | ✅ | ✅ | ✅ | Implementasi, refactor, debugging |
-| **prompt** | ✅ | ✅ | ✅ | ✅ | Task spesifik sesuai instruksi user |
-
-#### Interactive Commands (di agent mode)
-
-```
-/mode plan|agent|prompt   - Ganti mode tanpa restart
-/history                  - Lihat riwayat percakapan
-/reset                    - Reset percakapan
-/exit                     - Keluar
-```
-
-#### Menggunakan CodingAgent di Python
-
-```python
-from src import CodingAgent, DeepSeekV4Client
-
-client = DeepSeekV4Client()
-
-# Agent mode
-agent = CodingAgent(client, mode="agent")
-result = agent.run("Refactor fungsi ini pakai async/await")
-
-# Plan mode
-planner = CodingAgent(client, mode="plan")
-analysis = planner.run("Review src/main.py for bugs")
-
-# Ganti mode
-agent.reset(mode="plan")
-agent.reset(mode="prompt")
-```
-
-### **Mode 2: Interactive Chat** 💬 Default
-
-```bash
-python -m src.main
-```
-
-Ketik pertanyaan, dapatkan jawaban instant dengan cost tracking otomatis.
-Commands: `stats`, `cost`, `exit`
-
-### **Mode 3: API Server** 🌐 Untuk Production
-
-```bash
-python -m src.main --server
-```
-
-RESTful API di http://localhost:5000:
-- `POST /api/chat` - Kirim message
-- `GET /api/stats` - Lihat statistik
-- `GET /api/health` - Health check
-
-### **Mode 4: Batch Processing** 📦 Untuk Non-Urgent Tasks
-
-```bash
-python -m src.main --batch
-```
-
-Proses multiple requests sekaligus untuk efisiensi.
+| File | What it does |
+|------|-------------|
+| `.env.example` | Template for all environment variables used across the project |
 
 ---
 
-## 📊 Cost Monitoring
+## Modes
+
+The agent has three modes that control which file operations are allowed.
+
+| Mode | Read | Write | Edit | Delete | Search | Use case |
+|------|------|-------|------|--------|--------|----------|
+| **plan** | yes | no | no | no | yes | Code review, security audit, architecture analysis |
+| **agent** | yes | yes | yes | yes | yes | Implementation, refactoring, debugging |
+| **prompt** | yes | yes | yes | yes | yes | Following explicit user instructions step by step |
+
+**Plan mode** restricts the agent to read-only tools: `read_file`, `list_files`, `search_in_files`, `get_file_info`. Write, edit, create, and delete operations are disabled.
+
+You can switch modes at runtime with `/mode plan|agent|prompt` without restarting the session.
+
+---
+
+## Cost Tracking
+
+Every API call is logged to a local SQLite database (`deepseek_costs.db`) with token counts, cache status, latency, and cost.
 
 ```bash
-# View current costs
 python -m src.monitor
-
-# Check & alert if over threshold
-python -m src.monitor --monitor
 ```
 
-**Output:**
+- Per-request cost in USD
+- Daily and monthly totals with user-defined thresholds
+- Auto-generated alerts when thresholds are exceeded
+- Console output by default, optional email notifications
+
+The cost calculation accounts for DeepSeek's cached-input discount — uncached tokens are charged at full rate, cached tokens at the reduced rate.
+
+---
+
+## Prompt Caching
+
+The client supports DeepSeek's built-in prompt caching. When the same system prompt is reused within the cache TTL (default: 5 minutes), the cached portion is billed at ~10% of the normal input rate.
+
+- Default cache TTL: 5 minutes (configurable in `src/config.py`)
+- Cache hit rate typically 40-60% for repeated queries with the same system prompt
+- No additional setup required — the client tracks cache status automatically
+
+---
+
+## CLI Reference
+
 ```
-💰 DeepSeek CostWise Agent - Cost Monitoring Report
-═══════════════════════════════════════════════════
+python -m src.main [mode] [task]
 
-📅 Today (2024-07-02)
-   Requests:  142
-   Cost:      $0.18/$1.00 🟢 OK
-
-📊 This Month (2024-07)
-   Requests:  4,284
-   Cost:      $5.42/$30.00 🟢 OK
-
-📈 Projections (if 700 req/day)
-   Daily:     $0.58
-   Monthly:   $17.40
-   Budget:    $30.00
-
-💳 Budget Remaining: $24.58/month
-═══════════════════════════════════════════════════
+Modes:
+  (none)               Interactive chat
+  --server             Flask API server on port 5000
+  --batch              Process sample queries
+  --agent [TASK]       Coding assistant (full access)
+  --plan [TASK]        Read-only code analysis
+  --prompt [TASK]      Follow instructions directly
+  --help               Show this page
 ```
 
----
-
-## 🎯 Untuk 700 Requests/Hari: Expected Costs
-
-| Metrik | Value |
-|--------|-------|
-| **Monthly Requests** | 21,000 |
-| **Without Optimization** | $25-30/month |
-| **With Optimization** | **$20-25/month** ✅ |
-| **Optimization Breakdown** | |
-| - Prompt caching | 50% savings |
-| - Output token cap | 10% savings |
-| - Batch processing (30%) | 15% savings |
-| **Total Effective Cost** | **~$20-22/month** |
-
----
-
-## 🔑 Key Features
-
-✅ **3 Agent Modes** - plan (read-only), agent (full), prompt (directive)
-✅ **Tool Filtering** - Setiap mode hanya punya tools yang sesuai
-✅ **Mode Switching** - Ganti mode di tengah sesi dengan `/mode`
-✅ **Prompt Caching** - 90% discount pada cached prefixes (up to 5 min)
-✅ **Cost Tracking** - Real-time cost per request
-✅ **Error Handling** - Automatic retry dengan exponential backoff
-✅ **Rate Limiting** - Graceful handling jika API rate limit
-✅ **Monitoring** - Daily/monthly alerts
-✅ **Production Ready** - Logging, security, best practices
-✅ **Fully Documented** - 4 docs + 13K+ lines of code examples
-✅ **Dockerized** - One-command deployment
-
----
-
-## 🔒 Security (Built-in)
-
-✅ API key stored in environment variables (not hardcoded)
-✅ .env file automatically in .gitignore
-✅ HTTPS support documentation
-✅ Rate limiting examples
-✅ Secure error handling (no leaking sensitive data)
-
----
-
-## 📱 Integration Examples (Ready-to-Use)
-
-```python
-# Coding Agent
-python -m src.main --agent "Refactor main.py"
-
-# Plan Mode (read-only)
-python -m src.main --plan "Review security"
-
-# Flask Web App
-python -m src.main --server
-
-# Discord Bot
-# (Example code in examples file)
-
-# Streamlit App
-# (Example code in examples file)
-
-# Batch Processing
-python -m src.main --batch
+Interactive commands (agent modes):
+```
+/mode plan|agent|prompt   Switch modes
+/history                  Show conversation
+/reset                    Clear conversation
+/exit                     Quit
 ```
 
 ---
 
-## 🐳 Docker Deployment
+## Environment Variables
 
-```bash
-# Build
-docker build -t deepseek-costwise-agent .
-
-# Run
-docker run -e DEEPSEEK_API_KEY=sk-xxx -p 5000:5000 deepseek-costwise-agent
-
-# Or with compose (recommended)
-docker-compose up -d
-```
-
----
-
-## 📋 Next Steps
-
-1. **Setup (sekarang):**
-   ```bash
-   cp .env.example .env
-   # Edit .env dengan API key Anda
-   ```
-
-2. **Test (1 menit):**
-   ```bash
-   python -m src.main
-   # Type: "Apa itu DeepSeek?"
-   ```
-
-3. **Coba Coding Agent:**
-   ```bash
-   python -m src.main --agent "Buat file hello.py yang print hello world"
-   python -m src.main --plan "Review struktur folder project ini"
-   ```
-
-4. **Deploy (pilih 1):**
-   - Local: `python -m src.main --server`
-   - Docker: `docker-compose up -d`
-   - Production: Lihat DEPLOYMENT.md
-
-5. **Monitor:**
-   ```bash
-   python -m src.monitor  # Daily
-   ```
+| Variable | Default | Required | Purpose |
+|----------|---------|----------|---------|
+| `DEEPSEEK_API_KEY` | — | yes | DeepSeek API key |
+| `AGENT_TARGET_DIR` | current dir | no | Project directory for file operations |
+| `AGENT_WORKSPACE` | ./workspace | no | Sandbox directory for agent operations |
+| `AGENT_MAX_FILE_KB` | 100 | no | Max file size the agent can read (KB) |
+| `AGENT_MAX_TURNS` | 10 | no | Max tool-calling turns per task |
+| `DAILY_COST_ALERT` | — | no | Daily spending threshold (USD) |
+| `MONTHLY_COST_ALERT` | — | no | Monthly spending threshold (USD) |
+| `ALERT_EMAIL` | — | no | Recipient for cost alert emails |
+| `SMTP_SERVER` | — | no | SMTP server for email alerts |
+| `SMTP_PORT` | 587 | no | SMTP port |
+| `SMTP_USERNAME` | — | no | SMTP login |
+| `SMTP_PASSWORD` | — | no | SMTP password |
 
 ---
 
-## 📞 Support Resources
+## Dependencies
 
-| Resource | Link |
-|----------|------|
-| **DeepSeek Docs** | https://docs.deepseek.com |
-| **API Console** | https://platform.deepseek.com |
-| **Get API Key** | https://platform.deepseek.com/account/api |
-| **Top-up Credits** | https://platform.deepseek.com/account/billing |
+Python 3.8+ with these packages:
+
+```
+requests
+flask
+gunicorn
+python-dotenv
+```
+
+All other modules used (sqlite3, json, pathlib, smtplib, etc.) are part of the Python standard library.
 
 ---
 
-## 🎁 What You Get
+## Estimated Costs
 
-```
-✅ Production-grade Python client
-✅ CodingAgent dengan 3 mode (plan/agent/prompt)
-✅ Automatic prompt caching (90% savings possible)
-✅ Real-time cost tracking
-✅ 4 deployment modes (Chat, Agent, API, Batch)
-✅ Complete documentation (4 guides)
-✅ 8 working examples
-✅ Cost monitoring & alerts
-✅ Docker setup included
-✅ Security best practices
-✅ Tested error handling
-✅ Logging & metrics
-✅ Ready for 700+ req/day
-```
+At 700 requests/day with prompt caching enabled:
+
+| | Without caching | With caching |
+|--|----------------|--------------|
+| Monthly | $25-30 | $20-25 |
+
+Prompt caching accounts for the majority of savings. Additional reduction comes from output token capping and batching similar queries.
 
 ---
 
-## 🚀 Kesimpulan
+## What You Get
 
-Anda punya **complete, battle-tested implementation** untuk DeepSeek CostWise Agent yang:
-
-- ✅ Optimized untuk 700 requests/hari
-- ✅ Dengan semua metode penghematan (caching, batching, routing)
-- ✅ Coding agent dengan 3 mode untuk berbagai kebutuhan
-- ✅ Production-ready dengan monitoring & alerting
-- ✅ Dokumentasi lengkap & examples
-- ✅ Siap deploy ke Linux, Docker, atau Cloud
-
-**Estimasi biaya:** ~$20-25/bulan (dengan optimasi)
-
-**Mulai sekarang:**
-```bash
-python -m src.main --agent
-```
-
-**Pertanyaan atau butuh bantuan?** 🤔
+- A Python client for the DeepSeek API with prompt caching and cost tracking
+- A coding agent with three modes (plan/agent/prompt) for different workflows
+- Read-only plan mode for safe code review without write access
+- Per-request cost logging to SQLite with daily/monthly budget monitoring
+- A CLI that works in four ways: interactive chat, coding agent, API server, batch processing
+- Docker setup for the API server with optional monitoring container
+- Documentation covering setup, configuration, deployment, and integration
+- Example code for Discord bots, Streamlit apps, and Flask integrations

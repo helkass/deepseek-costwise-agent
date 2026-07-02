@@ -53,7 +53,7 @@ python -m src.main --agent "Refactor this function to use async/await"
 
 ```bash
 # Clone or create project directory
-mkdir deepseek-agent && cd deepseek-agent
+mkdir deepseek-costwise-agent && cd deepseek-costwise-agent
 
 # Create virtual environment
 python -m venv venv
@@ -79,13 +79,14 @@ cp .env.example .env
 ```bash
 # Interactive chat mode
 python -m src.main
+```
 
 ---
 
 ## 📁 Project Structure
 
 ```
-deepseek-agent/
+deepseek-costwise-agent/
 │
 ├── src/
 │   ├── __init__.py           # Package exports
@@ -556,7 +557,7 @@ echo "venv/" >> .gitignore
 ### Build Docker Image
 
 ```bash
-docker build -t deepseek-agent .
+docker build -t deepseek-costwise-agent .
 ```
 
 ### Run with Docker
@@ -565,7 +566,7 @@ docker build -t deepseek-agent .
 docker run \
   -e DEEPSEEK_API_KEY=sk-xxx \
   -p 5000:5000 \
-  deepseek-agent
+  deepseek-costwise-agent
 ```
 
 ### Docker Compose (Optional)

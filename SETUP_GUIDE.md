@@ -76,8 +76,8 @@ Set up DeepSeek API for 700 requests/day with prompt caching and cost optimizati
 ### Step 1: Create Project Directory
 
 ```bash
-mkdir deepseek-agent
-cd deepseek-agent
+mkdir deepseek-costwise-agent
+cd deepseek-costwise-agent
 ```
 
 ### Step 2: Create Virtual Environment
@@ -108,7 +108,7 @@ pip install -r requirements.txt
 
 You should have these files:
 ```
-deepseek-agent/
+deepseek-costwise-agent/
 ├── src/
 │   ├── __init__.py          # Package exports
 │   ├── agent.py             # CodingAgent with 3 modes
@@ -497,16 +497,16 @@ CMD ["python", "your_main_script.py"]
 
 ```bash
 # Build
-docker build -t deepseek-agent .
+docker build -t deepseek-costwise-agent .
 
 # Run
-docker run -e DEEPSEEK_API_KEY=sk-xxx deepseek-agent
+docker run -e DEEPSEEK_API_KEY=sk-xxx deepseek-costwise-agent
 ```
 
 ### Systemd Service (Linux)
 
 ```ini
-# /etc/systemd/system/deepseek-agent.service
+# /etc/systemd/system/deepseek-costwise-agent.service
 [Unit]
 Description=DeepSeek CostWise Agent Agent
 After=network.target
@@ -514,9 +514,9 @@ After=network.target
 [Service]
 Type=simple
 User=nobody
-WorkingDirectory=/home/user/deepseek-agent
+WorkingDirectory=/home/user/deepseek-costwise-agent
 Environment="DEEPSEEK_API_KEY=sk-xxx"
-ExecStart=/home/user/deepseek-agent/venv/bin/python -m src.main
+ExecStart=/home/user/deepseek-costwise-agent/venv/bin/python -m src.main
 Restart=always
 RestartSec=10
 
@@ -526,14 +526,14 @@ WantedBy=multi-user.target
 
 ```bash
 # Enable & start
-sudo systemctl enable deepseek-agent
-sudo systemctl start deepseek-agent
+sudo systemctl enable deepseek-costwise-agent
+sudo systemctl start deepseek-costwise-agent
 
 # Check status
-sudo systemctl status deepseek-agent
+sudo systemctl status deepseek-costwise-agent
 
 # View logs
-sudo journalctl -u deepseek-agent -f
+sudo journalctl -u deepseek-costwise-agent -f
 ```
 
 ---

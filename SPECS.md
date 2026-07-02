@@ -95,7 +95,7 @@
 
 ```bash
 # 1. Setup
-mkdir deepseek-agent && cd deepseek-agent
+mkdir deepseek-costwise-agent && cd deepseek-costwise-agent
 python -m venv venv
 source venv/bin/activate  # or: venv\Scripts\activate (Windows)
 pip install -r requirements.txt
@@ -300,10 +300,10 @@ python -m src.main --batch
 
 ```bash
 # Build
-docker build -t deepseek-agent .
+docker build -t deepseek-costwise-agent .
 
 # Run
-docker run -e DEEPSEEK_API_KEY=sk-xxx -p 5000:5000 deepseek-agent
+docker run -e DEEPSEEK_API_KEY=sk-xxx -p 5000:5000 deepseek-costwise-agent
 
 # Or with compose (recommended)
 docker-compose up -d

@@ -53,8 +53,8 @@ apt install -y curl wget htop tmux
 
 ```bash
 cd /home
-git clone https://github.com/your-username/deepseek-agent.git
-cd deepseek-agent
+git clone https://github.com/your-username/deepseek-costwise-agent.git
+cd deepseek-costwise-agent
 
 # Create virtual environment
 python3.9 -m venv venv
@@ -94,10 +94,10 @@ After=network.target
 [Service]
 Type=simple
 User=root
-WorkingDirectory=/home/deepseek-agent
+WorkingDirectory=/home/deepseek-costwise-agent
 Environment="DEEPSEEK_API_KEY=sk-xxx"
 Environment="FLASK_ENV=production"
-ExecStart=/home/deepseek-agent/venv/bin/python -m src.main --server
+ExecStart=/home/deepseek-costwise-agent/venv/bin/python -m src.main --server
 Restart=always
 RestartSec=10
 StandardOutput=journal
@@ -145,8 +145,8 @@ docker-compose --version
 
 ```bash
 # Clone repo
-git clone https://github.com/your-username/deepseek-agent.git
-cd deepseek-agent
+git clone https://github.com/your-username/deepseek-costwise-agent.git
+cd deepseek-costwise-agent
 
 # Set environment
 export DEEPSEEK_API_KEY="sk-your-key-here"
@@ -379,7 +379,7 @@ curl http://localhost:5000/api/health
 
 ```bash
 # Run monitor periodically
-0 * * * * cd /home/deepseek-agent && python -m src.monitor --monitor
+0 * * * * cd /home/deepseek-costwise-agent && python -m src.monitor --monitor
 ```
 
 ### 3. Error Tracking
@@ -408,7 +408,7 @@ sentry_sdk.init("your-sentry-dsn")
 ```bash
 # Backup daily
 0 2 * * * tar -czf /backups/deepseek-$(date +%Y%m%d).tar.gz \
-  /home/deepseek-agent/deepseek_*.json
+  /home/deepseek-costwise-agent/deepseek_*.json
 ```
 
 ### 2. Database Backups
